@@ -1115,6 +1115,55 @@ footer[id] {
   opacity: 0.55;
 }
 
+/* The personal injury cell keeps its photograph in reserve: nothing shows at
+   rest, and on hover or keyboard focus it fades up through a gradient that
+   dissolves before it reaches the copy, so the image reads as light behind the
+   navy rather than a picture card. */
+.area--feature .area__photo img {
+  opacity: 0;
+  transform: scale(1.06);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    rgb(0 0 0 / 0.55) 42%,
+    transparent 76%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    rgb(0 0 0 / 0.55) 42%,
+    transparent 76%
+  );
+  transition: opacity 0.55s var(--ease), transform 0.8s var(--ease);
+}
+
+.area--feature:hover .area__photo img,
+.area--feature:focus-visible .area__photo img {
+  opacity: 0.62;
+  transform: scale(1);
+}
+
+/* No pointer to hover with, so the photograph sits at a low, permanent level
+   instead of being unreachable. */
+@media (hover: none) {
+  .area--feature .area__photo img {
+    opacity: 0.4;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .area--feature .area__photo img {
+    transform: none;
+    transition: opacity 0.55s var(--ease);
+  }
+
+  .area--feature:hover .area__photo img,
+  .area--feature:focus-visible .area__photo img {
+    transform: none;
+  }
+}
+
 .area--photo {
   color: var(--on-brand);
   border-color: rgb(200 162 78 / 0.32);
