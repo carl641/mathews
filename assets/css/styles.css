@@ -1,0 +1,1538 @@
+/* ==========================================================================
+   Mathews Law - home page
+   Native CSS (no build step). Brand: navy + gold, carried over from the
+   existing identity. Dark navy is the default theme; a light theme is
+   provided under prefers-color-scheme: light. Brand surfaces (hero panel,
+   urgent band, footer) stay navy in both themes so the identity holds.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Fonts
+   Playfair Display is used for display type only. The existing Mathews Law
+   wordmark is a high-contrast serif, so the display face extends the mark
+   rather than fighting it. Geist carries every piece of UI and body text.
+   -------------------------------------------------------------------------- */
+
+@font-face {
+  font-family: "Playfair Display";
+  font-style: normal;
+  font-weight: 500 800;
+  font-display: swap;
+  src: url("../fonts/playfair-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/geist-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* --------------------------------------------------------------------------
+   2. Tokens
+   -------------------------------------------------------------------------- */
+
+:root {
+  /* Brand constants. Identical in both themes. */
+  --brand-900: #071626;
+  --brand-800: #0b2039;
+  --brand-700: #103055;
+  --brand-600: #17457a;
+  --gold: #c8a24e;
+  --gold-soft: #e0c07c;
+  --gold-text: #c8a24e;
+  --on-brand: #eaf1f9;
+  --on-brand-2: #9db2cb;
+
+  /* Theme: dark (default) */
+  --bg: #071626;
+  --bg-alt: #0a1d33;
+  --surface: #0d2440;
+  --surface-2: #103055;
+  --line: rgb(190 214 245 / 0.14);
+  --line-strong: rgb(190 214 245 / 0.28);
+  --text: #e9f0f8;
+  --text-2: #9db2cb;
+  --shadow: 0 24px 60px rgb(3 10 20 / 0.55);
+  --shadow-sm: 0 8px 24px rgb(3 10 20 / 0.4);
+
+  /* One radius system for the whole page: near sharp.
+     A firm that has practised since 1997 should not look like a phone app. */
+  --r: 3px;
+
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --pad: clamp(1.25rem, 4vw, 3.5rem);
+  --max: 1320px;
+
+  --z-nav: 100;
+  --z-menu: 110;
+  --z-skip: 200;
+
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f4f3ef;
+    --bg-alt: #eae8e2;
+    --surface: #ffffff;
+    --surface-2: #f7f6f2;
+    --line: rgb(11 32 57 / 0.13);
+    --line-strong: rgb(11 32 57 / 0.26);
+    --text: #0b2039;
+    --text-2: #55637a;
+    --shadow: 0 24px 60px rgb(11 32 57 / 0.12);
+    --shadow-sm: 0 8px 24px rgb(11 32 57 / 0.09);
+    /* 5.4:1 on the light page background. */
+    --gold-text: #7d5f1a;
+    color-scheme: light;
+  }
+}
+
+/* Anything painted on brand navy keeps the bright gold in both themes. */
+.utility,
+.header,
+.sheet,
+.menu__panel,
+.hero,
+.creds,
+.why,
+.footer,
+.area--feature,
+.area--photo,
+.video {
+  --gold-text: var(--gold);
+}
+
+/* --------------------------------------------------------------------------
+   3. Base
+   -------------------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+.sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.ico {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  fill: currentColor;
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--max);
+  margin-inline: auto;
+  padding-inline: var(--pad);
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: var(--z-skip);
+  background: var(--gold);
+  color: #08172a;
+  padding: 0.75rem 1.25rem;
+  font-weight: 600;
+}
+
+.skip:focus {
+  left: 0;
+}
+
+:where(a, button, input, textarea, select, summary):focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+  border-radius: var(--r);
+}
+
+/* Display type. Balanced wrapping keeps headlines to two lines without
+   hard-coding <br> breaks. */
+.display {
+  font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  margin: 0;
+}
+
+.eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold-text);
+  margin: 0 0 1rem;
+}
+
+.lede {
+  font-size: clamp(1.0625rem, 1.4vw, 1.1875rem);
+  line-height: 1.65;
+  color: var(--text-2);
+  max-width: 60ch;
+}
+
+/* --------------------------------------------------------------------------
+   4. Buttons
+   -------------------------------------------------------------------------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  padding: 0.9375rem 1.625rem;
+  border: 1px solid transparent;
+  border-radius: var(--r);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.25s var(--ease), border-color 0.25s var(--ease),
+    color 0.25s var(--ease), transform 0.15s var(--ease),
+    box-shadow 0.25s var(--ease);
+}
+
+/* Gold on near-black text: 8.9:1 contrast. */
+.btn-primary {
+  background: var(--gold);
+  color: #08172a;
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-primary:hover {
+  background: var(--gold-soft);
+}
+
+/* Outlined on navy. Border plus light text keeps AA on the hero panel. */
+.btn-ghost {
+  background: transparent;
+  border-color: rgb(224 192 124 / 0.55);
+  color: var(--on-brand);
+}
+
+.btn-ghost:hover {
+  border-color: var(--gold);
+  background: rgb(200 162 78 / 0.14);
+}
+
+/* Outlined on the page background, for use outside navy sections. */
+.btn-line {
+  background: transparent;
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+.btn-line:hover {
+  border-color: var(--gold-text);
+  color: var(--gold-text);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn .ico {
+  font-size: 1.125em;
+}
+
+/* --------------------------------------------------------------------------
+   5. Utility bar + header
+   Nav sits on one line at desktop and stays under 72px tall.
+   -------------------------------------------------------------------------- */
+
+.utility {
+  background: var(--brand-900);
+  color: var(--on-brand-2);
+  font-size: 0.8125rem;
+  border-bottom: 1px solid rgb(190 214 245 / 0.1);
+}
+
+.utility__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  min-height: 38px;
+}
+
+.utility a {
+  color: var(--on-brand);
+  text-decoration: none;
+}
+
+.utility a:hover {
+  color: var(--gold-soft);
+}
+
+.rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.rating__score {
+  font-weight: 700;
+  color: var(--on-brand);
+}
+
+.stars {
+  display: inline-flex;
+  gap: 1px;
+  color: var(--gold);
+  font-size: 0.9375rem;
+}
+
+.utility__right {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+@media (max-width: 767px) {
+  .utility__hide-sm {
+    display: none;
+  }
+}
+
+/* The header carries brand navy in both themes so the top of the page reads
+   as one band with the utility bar above it. */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-nav);
+  background: color-mix(in srgb, var(--brand-900) 90%, transparent);
+  color: var(--on-brand);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  border-bottom: 1px solid rgb(200 162 78 / 0.24);
+  transition: box-shadow 0.3s var(--ease), background-color 0.3s var(--ease);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .header {
+    background: var(--brand-900);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .header {
+    background: var(--brand-900);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+.header.is-stuck {
+  box-shadow: var(--shadow-sm);
+}
+
+.header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  height: 70px;
+}
+
+.header.is-stuck .header__inner {
+  height: 62px;
+  transition: height 0.3s var(--ease);
+}
+
+.logo {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  text-decoration: none;
+  line-height: 1;
+}
+
+.logo__mark {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(1.25rem, 2.4vw, 1.5rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.logo__mark span {
+  color: var(--gold);
+}
+
+.logo__sub {
+  font-size: 0.625rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--on-brand-2);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.nav__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 0.8125rem;
+  border-radius: var(--r);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--on-brand);
+  text-decoration: none;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: color 0.2s var(--ease), background-color 0.2s var(--ease);
+}
+
+.nav__link:hover,
+.nav__link[aria-expanded="true"] {
+  color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 10%, transparent);
+}
+
+.nav__link .ico {
+  font-size: 0.75rem;
+  transition: transform 0.25s var(--ease);
+}
+
+.nav__link[aria-expanded="true"] .ico {
+  transform: rotate(90deg);
+}
+
+.header__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.header__phone {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--on-brand);
+  padding: 0.5rem 0.25rem;
+}
+
+.header__phone:hover {
+  color: var(--gold);
+}
+
+.header__cta .btn {
+  padding: 0.6875rem 1.25rem;
+}
+
+/* Practice areas panel. Same five labels as the original navigation,
+   grouped so the bar holds one line at every desktop width. */
+.menu {
+  position: relative;
+}
+
+.menu__panel {
+  position: absolute;
+  top: calc(100% + 0.75rem);
+  left: 0;
+  z-index: var(--z-menu);
+  min-width: 300px;
+  padding: 0.5rem;
+  background: var(--brand-800);
+  color: var(--on-brand);
+  border: 1px solid rgb(200 162 78 / 0.28);
+  border-radius: var(--r);
+  box-shadow: var(--shadow);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  transition: opacity 0.22s var(--ease), transform 0.22s var(--ease),
+    visibility 0.22s;
+}
+
+.menu__panel.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.menu__item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6875rem 0.75rem;
+  border-radius: var(--r);
+  text-decoration: none;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  transition: background-color 0.18s var(--ease), color 0.18s var(--ease);
+}
+
+.menu__item .ico {
+  font-size: 1.125rem;
+  color: var(--gold);
+}
+
+.menu__item:hover {
+  background: color-mix(in srgb, var(--gold) 12%, transparent);
+  color: var(--gold);
+}
+
+.burger {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: var(--on-brand);
+  background: none;
+  border: 1px solid rgb(200 162 78 / 0.45);
+  border-radius: var(--r);
+  cursor: pointer;
+  font-size: 1.25rem;
+}
+
+@media (max-width: 1199px) {
+  .header__inner {
+    gap: 1rem;
+  }
+
+  .header__phone {
+    display: none;
+  }
+
+  .nav__link {
+    padding-inline: 0.625rem;
+  }
+}
+
+@media (max-width: 1023px) {
+  .nav {
+    display: none;
+  }
+
+  .burger {
+    display: inline-flex;
+  }
+
+  .header__cta .btn-primary {
+    display: none;
+  }
+}
+
+/* Mobile sheet */
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-menu);
+  background: var(--brand-900);
+  color: var(--on-brand);
+  padding: 1.5rem var(--pad) 2.5rem;
+  overflow-y: auto;
+  display: none;
+}
+
+.sheet.is-open {
+  display: block;
+}
+
+.sheet__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.75rem;
+}
+
+.sheet__list {
+  list-style: none;
+  margin: 0 0 1.75rem;
+  padding: 0;
+}
+
+.sheet__list a {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 1rem 0;
+  border-top: 1px solid rgb(190 214 245 / 0.16);
+  text-decoration: none;
+  font-size: 1.0625rem;
+  font-weight: 500;
+}
+
+.sheet__list .ico {
+  font-size: 1.25rem;
+  color: var(--gold);
+}
+
+.sheet__actions {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.sheet .btn-line {
+  border-color: rgb(224 192 124 / 0.55);
+  color: var(--on-brand);
+}
+
+/* --------------------------------------------------------------------------
+   6. Hero - asymmetric split
+   Copy sits left on a navy panel, the team photograph sits right.
+   object-fit: contain means the supplied artwork is never cropped, whether it
+   arrives as a cut-out PNG or a full photograph.
+   -------------------------------------------------------------------------- */
+
+.hero {
+  position: relative;
+  background: var(--brand-900);
+  color: var(--on-brand);
+  overflow: hidden;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+      120% 90% at 78% 88%,
+      rgb(23 69 122 / 0.85),
+      transparent 62%
+    ),
+    radial-gradient(80% 70% at 8% 0%, rgb(16 48 85 / 0.9), transparent 70%),
+    linear-gradient(180deg, #071626 0%, #0a1f37 100%);
+  pointer-events: none;
+}
+
+/* A single gold arc behind the photograph. It anchors the figures and echoes
+   the gold in the wordmark. */
+.hero::after {
+  content: "";
+  position: absolute;
+  right: -6%;
+  bottom: -34%;
+  width: min(720px, 62vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid rgb(200 162 78 / 0.32);
+  background: radial-gradient(
+    circle at 50% 40%,
+    rgb(200 162 78 / 0.16),
+    transparent 62%
+  );
+  pointer-events: none;
+}
+
+.hero__inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  min-height: min(720px, calc(100dvh - 108px));
+  padding-block: clamp(2.5rem, 5vw, 4.5rem) 0;
+}
+
+.hero__copy {
+  max-width: 40rem;
+  padding-bottom: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.hero__title {
+  font-size: clamp(2.25rem, 3.55vw, 3.125rem);
+  color: #fff;
+}
+
+.hero__title em {
+  font-style: italic;
+  font-weight: 600;
+  color: var(--gold-soft);
+  /* Descender clearance for the italic "y". */
+  line-height: 1.12;
+  padding-bottom: 0.06em;
+  display: inline-block;
+}
+
+.hero__lede {
+  margin: 1.5rem 0 2.25rem;
+  font-size: clamp(1.0625rem, 1.4vw, 1.1875rem);
+  line-height: 1.65;
+  color: var(--on-brand-2);
+  max-width: 34rem;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.875rem;
+}
+
+.hero__media {
+  position: relative;
+  align-self: end;
+  display: flex;
+  justify-content: center;
+}
+
+.hero__media img {
+  width: 100%;
+  height: auto;
+  max-height: min(640px, calc(100dvh - 190px));
+  object-fit: contain;
+  object-position: bottom center;
+}
+
+@media (max-width: 899px) {
+  .hero__inner {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    gap: 0;
+    padding-block: 2.5rem 0;
+  }
+
+  .hero__copy {
+    padding-bottom: 2rem;
+  }
+
+  .hero__media img {
+    max-height: 46vh;
+  }
+
+  .hero::after {
+    bottom: -18%;
+    width: 118vw;
+    right: -20%;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   7. Credentials strip - sits under the hero, never inside it
+   -------------------------------------------------------------------------- */
+
+.creds {
+  background: var(--brand-800);
+  color: var(--on-brand);
+  border-top: 1px solid rgb(200 162 78 / 0.3);
+}
+
+.creds__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.creds__item {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 1.5rem 1.75rem;
+  border-left: 1px solid rgb(190 214 245 / 0.12);
+}
+
+.creds__item:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+
+.creds__item .ico {
+  font-size: 1.5rem;
+  color: var(--gold);
+}
+
+.creds__value {
+  display: block;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.creds__label {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--on-brand-2);
+}
+
+@media (max-width: 1023px) {
+  .creds__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .creds__item {
+    padding: 1.125rem 1.25rem;
+  }
+
+  .creds__item:nth-child(odd) {
+    border-left: 0;
+    padding-left: 0;
+  }
+
+  .creds__item:nth-child(n + 3) {
+    border-top: 1px solid rgb(190 214 245 / 0.12);
+  }
+}
+
+@media (max-width: 519px) {
+  .creds__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .creds__item {
+    border-left: 0;
+    padding-left: 0;
+  }
+
+  .creds__item + .creds__item {
+    border-top: 1px solid rgb(190 214 245 / 0.12);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   8. Section shell
+   -------------------------------------------------------------------------- */
+
+.section {
+  padding-block: clamp(4rem, 8vw, 7rem);
+}
+
+.section--alt {
+  background: var(--bg-alt);
+}
+
+.section__head {
+  max-width: 46rem;
+  margin-bottom: clamp(2.5rem, 5vw, 3.5rem);
+}
+
+.section__title {
+  font-size: clamp(1.875rem, 3.4vw, 2.75rem);
+}
+
+.section__head .lede {
+  margin: 1.125rem 0 0;
+}
+
+/* --------------------------------------------------------------------------
+   9. Practice areas - bento, five cells for five practice areas
+   -------------------------------------------------------------------------- */
+
+.bento {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.area {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-height: 244px;
+  padding: 1.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface);
+  text-decoration: none;
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform 0.35s var(--ease), border-color 0.35s var(--ease),
+    box-shadow 0.35s var(--ease);
+}
+
+.area:hover {
+  transform: translateY(-4px);
+  border-color: rgb(200 162 78 / 0.55);
+  box-shadow: var(--shadow);
+}
+
+/* Cell 1 is the tall anchor: personal injury, the free-consultation offer. */
+.area--feature {
+  grid-row: span 2;
+  min-height: 480px;
+  background: linear-gradient(
+    165deg,
+    var(--brand-700) 0%,
+    var(--brand-900) 100%
+  );
+  color: var(--on-brand);
+  border-color: rgb(200 162 78 / 0.32);
+}
+
+/* Cell 3 carries an engraved line pattern so the grid is not five flat
+   panels of text. */
+.area--engraved::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--line) 0 1px,
+    transparent 1px 14px
+  );
+  opacity: 0.55;
+  -webkit-mask-image: linear-gradient(200deg, #000, transparent 72%);
+  mask-image: linear-gradient(200deg, #000, transparent 72%);
+}
+
+/* Photograph layer. Empty by default; drop a src on the img to fill it. */
+.area__photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: linear-gradient(150deg, var(--brand-700), var(--brand-900));
+}
+
+.area__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.55;
+}
+
+.area--photo {
+  color: var(--on-brand);
+  border-color: rgb(200 162 78 / 0.32);
+}
+
+.area--photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    0deg,
+    rgb(7 22 38 / 0.94) 0%,
+    rgb(7 22 38 / 0.62) 46%,
+    rgb(7 22 38 / 0.3) 100%
+  );
+}
+
+.area__icon {
+  font-size: 1.75rem;
+  color: var(--gold-text);
+  /* Absorbs the free space, which pins the icon to the top and the copy to
+     the bottom without absolute positioning. */
+  margin-bottom: auto;
+  transition: transform 0.35s var(--ease);
+}
+
+.area:hover .area__icon {
+  transform: translateY(-3px);
+}
+
+.area__title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(1.375rem, 2vw, 1.75rem);
+  line-height: 1.15;
+  margin: 0;
+}
+
+.area--feature .area__title {
+  font-size: clamp(1.75rem, 2.6vw, 2.25rem);
+}
+
+.area__body {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--text-2);
+  max-width: 42ch;
+}
+
+.area--feature .area__body,
+.area--photo .area__body {
+  color: var(--on-brand-2);
+}
+
+.area__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  margin-top: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--gold-text);
+}
+
+.area__more .ico {
+  font-size: 1rem;
+  transition: transform 0.3s var(--ease);
+}
+
+.area:hover .area__more .ico {
+  transform: translate(3px, -3px);
+}
+
+.area__flag {
+  align-self: flex-start;
+  padding: 0.3125rem 0.625rem;
+  border: 1px solid rgb(200 162 78 / 0.5);
+  border-radius: var(--r);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--gold-soft);
+}
+
+@media (max-width: 767px) {
+  .bento {
+    grid-template-columns: 1fr;
+  }
+
+  .area--feature {
+    grid-row: auto;
+    min-height: 340px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   10. Why this firm - navy statement plus a two column list
+   -------------------------------------------------------------------------- */
+
+.why {
+  background: var(--brand-800);
+  color: var(--on-brand);
+  position: relative;
+  overflow: hidden;
+}
+
+.why::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    70% 120% at 100% 0%,
+    rgb(23 69 122 / 0.7),
+    transparent 60%
+  );
+  pointer-events: none;
+}
+
+.why__inner {
+  position: relative;
+  z-index: 1;
+}
+
+.why__title {
+  font-size: clamp(1.875rem, 3.4vw, 2.75rem);
+  max-width: 20ch;
+  color: #fff;
+}
+
+.why__lede {
+  margin: 1.25rem 0 clamp(2.5rem, 5vw, 3.5rem);
+  max-width: 54ch;
+  color: var(--on-brand-2);
+  font-size: clamp(1.0625rem, 1.4vw, 1.125rem);
+  line-height: 1.65;
+}
+
+.why__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(2rem, 5vw, 4.5rem);
+}
+
+.why__item {
+  display: flex;
+  gap: 1.125rem;
+  padding: 1.5rem 0;
+  border-top: 1px solid rgb(190 214 245 / 0.16);
+}
+
+.why__item .ico {
+  font-size: 1.5rem;
+  color: var(--gold);
+  margin-top: 2px;
+}
+
+.why__item h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.why__item p {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--on-brand-2);
+  line-height: 1.6;
+}
+
+@media (max-width: 767px) {
+  .why__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   11. Urgent band - the one centred moment on the page
+   -------------------------------------------------------------------------- */
+
+.urgent {
+  background: var(--gold);
+  color: #08172a;
+  text-align: center;
+  padding-block: clamp(3rem, 6vw, 4.5rem);
+}
+
+.urgent__title {
+  font-size: clamp(1.625rem, 3vw, 2.375rem);
+  max-width: 22ch;
+  margin-inline: auto;
+}
+
+.urgent__phone {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.25rem 0 1.75rem;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(2.25rem, 5.4vw, 3.5rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #08172a;
+  text-decoration: none;
+  border-bottom: 2px solid rgb(8 23 42 / 0.28);
+  transition: border-color 0.25s var(--ease);
+}
+
+.urgent__phone:hover {
+  border-color: #08172a;
+}
+
+.urgent__note {
+  margin: 0 auto 1.75rem;
+  max-width: 44ch;
+  font-size: 0.9375rem;
+  color: rgb(8 23 42 / 0.78);
+}
+
+/* Dark button on gold: 12:1 contrast. */
+.btn-onGold {
+  background: #08172a;
+  color: #f2e6c8;
+  border-color: #08172a;
+}
+
+.btn-onGold:hover {
+  background: #103055;
+  border-color: #103055;
+}
+
+/* --------------------------------------------------------------------------
+   12. Reviews - the real aggregate carries the section
+   -------------------------------------------------------------------------- */
+
+.reviews__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(2rem, 6vw, 5rem);
+  align-items: center;
+}
+
+.score {
+  position: relative;
+  padding: clamp(1.75rem, 4vw, 2.75rem);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.score__quote {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  font-size: 5.5rem;
+  color: var(--gold-text);
+  opacity: 0.14;
+}
+
+.score__value {
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(4rem, 10vw, 6.5rem);
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+
+.score__stars {
+  display: flex;
+  gap: 3px;
+  color: var(--gold-text);
+  font-size: 1.375rem;
+  margin: 1rem 0 0.625rem;
+}
+
+.score__meta {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--text-2);
+}
+
+.reviews__title {
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+}
+
+.reviews__body {
+  margin: 1.125rem 0 2rem;
+  color: var(--text-2);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  max-width: 52ch;
+}
+
+.reviews__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.875rem;
+}
+
+@media (max-width: 899px) {
+  .reviews__inner {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   13. About - copy and a video slot
+   -------------------------------------------------------------------------- */
+
+.about__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: clamp(2rem, 6vw, 4.5rem);
+  align-items: center;
+}
+
+.about__title {
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+}
+
+.about__body {
+  margin: 1.125rem 0 0;
+  color: var(--text-2);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  max-width: 54ch;
+}
+
+.about__body + .about__body {
+  margin-top: 1rem;
+}
+
+.about__actions {
+  margin-top: 2rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.875rem;
+}
+
+.video {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: linear-gradient(150deg, var(--brand-700), var(--brand-900));
+  overflow: hidden;
+  text-decoration: none;
+  color: var(--on-brand);
+  box-shadow: var(--shadow);
+}
+
+.video img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.6;
+}
+
+.video__play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: clamp(3.5rem, 7vw, 4.75rem);
+  color: var(--gold-soft);
+  transition: transform 0.3s var(--ease), color 0.3s var(--ease);
+}
+
+.video:hover .video__play {
+  transform: scale(1.06);
+  color: var(--gold);
+}
+
+.video__label {
+  position: absolute;
+  left: 1.25rem;
+  bottom: 1.125rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--on-brand);
+}
+
+@media (max-width: 899px) {
+  .about__inner {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   14. Footer
+   -------------------------------------------------------------------------- */
+
+.footer {
+  background: var(--brand-900);
+  color: var(--on-brand);
+  padding-block: clamp(3rem, 6vw, 4.5rem) 2rem;
+  border-top: 1px solid rgb(200 162 78 / 0.3);
+}
+
+.footer__grid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr 1fr;
+  gap: clamp(1.75rem, 4vw, 3rem);
+}
+
+.footer h2 {
+  margin: 0 0 1.125rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.footer p,
+.footer li {
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  color: var(--on-brand-2);
+}
+
+.footer ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.footer a {
+  color: var(--on-brand);
+  text-decoration: none;
+}
+
+.footer a:hover {
+  color: var(--gold-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.footer__brand .logo__mark {
+  font-size: 1.375rem;
+}
+
+.footer__brand p {
+  margin: 1rem 0 0;
+  max-width: 30ch;
+}
+
+.footer__hours {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 1.25rem;
+}
+
+.footer__hours dt {
+  color: var(--on-brand-2);
+  font-size: 0.9375rem;
+}
+
+.footer__hours dd {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.footer__legal {
+  margin-top: clamp(2.5rem, 5vw, 3.5rem);
+  padding-top: 1.75rem;
+  border-top: 1px solid rgb(190 214 245 / 0.14);
+}
+
+.footer__legal p {
+  margin: 0 0 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  color: var(--on-brand-2);
+  max-width: 92ch;
+}
+
+.footer__policies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 1.25rem;
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 899px) {
+  .footer__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 519px) {
+  .footer__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   15. Motion
+   Entrance for the hero (hierarchy: headline, then supporting copy, then the
+   call to action) and a scroll reveal for each section below the fold
+   (sequence). Everything collapses under prefers-reduced-motion.
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+    transition-delay: var(--d, 0ms);
+  }
+
+  .rise.is-in {
+    opacity: 1;
+    transform: none;
+  }
+
+  .hero__copy > *,
+  .hero__media {
+    animation: heroIn 0.85s var(--ease) both;
+  }
+
+  .hero__title {
+    animation-delay: 0.05s;
+  }
+
+  .hero__lede {
+    animation-delay: 0.16s;
+  }
+
+  .hero__actions {
+    animation-delay: 0.26s;
+  }
+
+  .hero__media {
+    animation-delay: 0.12s;
+    animation-name: heroMedia;
+  }
+}
+
+@keyframes heroIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes heroMedia {
+  from {
+    opacity: 0;
+    transform: translateY(26px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Print: the address and phone are what anyone would ever print. */
+@media print {
+  .header,
+  .utility,
+  .sheet,
+  .hero__media,
+  .video {
+    display: none;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+  }
+}
