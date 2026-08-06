@@ -262,10 +262,21 @@
 
     <main id="main">
       <!-- ================================================================
-           Hero. Copy left, the firm's own photograph right. The image is
-           set to contain so the supplied artwork is never cropped.
+           Hero. The photograph runs the full width behind everything and sits
+           flush under the header at every screen size. The copy is anchored to
+           the bottom so it never covers the faces.
            ================================================================ -->
       <section class="hero">
+        <div class="hero__media" aria-hidden="true">
+          <img
+            src="https://cdn.hibuwebsites.com/fdf2126bb0d148b08ef60b4c724a445e/dms3rep/multi/home-hero-mathews-law-cust.png?dm-skip-opt=true"
+            alt=""
+            fetchpriority="high"
+            decoding="async"
+          />
+        </div>
+        <div class="hero__scrim" aria-hidden="true"></div>
+
         <div class="wrap hero__inner">
           <div class="hero__copy">
             <h1 class="display hero__title">
@@ -287,17 +298,6 @@
                 (256) 290-0108
               </a>
             </div>
-          </div>
-
-          <div class="hero__media">
-            <img
-              src="https://cdn.hibuwebsites.com/fdf2126bb0d148b08ef60b4c724a445e/dms3rep/multi/home-hero-mathews-law-cust.png?dm-skip-opt=true"
-              alt="The attorneys of Mathews Law"
-              width="1000"
-              height="1100"
-              fetchpriority="high"
-              decoding="async"
-            />
           </div>
         </div>
       </section>

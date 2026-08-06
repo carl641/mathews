@@ -642,73 +642,82 @@ button {
 }
 
 /* --------------------------------------------------------------------------
-   6. Hero - asymmetric split
-   Copy sits left on a navy panel, the team photograph sits right.
-   object-fit: contain means the supplied artwork is never cropped, whether it
-   arrives as a cut-out PNG or a full photograph.
+   6. Hero - full bleed photograph with the copy anchored to the bottom
+   The image covers the whole section, so its top is flush with the header at
+   every screen size, and the copy sits below the faces rather than over them.
    -------------------------------------------------------------------------- */
 
 .hero {
-  /* The utility bar and the header take 108px above this. */
-  --hero-h: max(460px, min(860px, calc(100dvh - 108px)));
+  /* The utility bar and the header take 108px above this. Leaving a little
+     more than that lets the credentials strip show at the fold. */
+  --hero-h: max(480px, min(820px, calc(100dvh - 150px)));
+  /* Which part of the photograph to keep when it is cropped to fill.
+     Nudge the second value down if the faces sit low in the supplied file. */
+  --hero-focus: 50% 0%;
+  /* How far the photograph travels against the page. The image is taller than
+     the hero by more than this, so the travel can never open a gap. */
+  --hero-travel: 15%;
   position: relative;
+  isolation: isolate;
   background: var(--brand-900);
   color: var(--on-brand);
   overflow: hidden;
 }
 
-.hero::before {
-  content: "";
+.hero__media {
   position: absolute;
   inset: 0;
-  background: radial-gradient(
-      120% 90% at 78% 88%,
-      rgb(23 69 122 / 0.85),
-      transparent 62%
-    ),
-    radial-gradient(80% 70% at 8% 0%, rgb(16 48 85 / 0.9), transparent 70%),
-    linear-gradient(180deg, #071626 0%, #0a1f37 100%);
-  pointer-events: none;
+  z-index: -2;
+  overflow: hidden;
 }
 
-/* A single gold arc behind the photograph. It anchors the figures and echoes
-   the gold in the wordmark. */
-.hero::after {
-  content: "";
+.hero__media img {
   position: absolute;
-  right: -6%;
-  bottom: -34%;
-  width: min(720px, 62vw);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 1px solid rgb(200 162 78 / 0.32);
-  background: radial-gradient(
-    circle at 50% 40%,
-    rgb(200 162 78 / 0.16),
-    transparent 62%
-  );
+  top: 0;
+  left: 0;
+  width: 100%;
+  /* Taller than the hero by 20%, which is the headroom the parallax spends. */
+  height: 120%;
+  object-fit: cover;
+  object-position: var(--hero-focus);
+  will-change: transform;
+}
+
+/* Darkens the top just enough to seat the header, stays clear through the
+   middle where the faces are, and builds to near solid navy at the bottom so
+   the copy holds contrast over any photograph. */
+.hero__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   pointer-events: none;
+  background: linear-gradient(
+      180deg,
+      rgb(7 22 38 / 0.6) 0%,
+      rgb(7 22 38 / 0.14) 24%,
+      rgb(7 22 38 / 0.32) 50%,
+      rgb(7 22 38 / 0.86) 76%,
+      rgb(7 22 38 / 0.97) 100%
+    ),
+    linear-gradient(90deg, rgb(7 22 38 / 0.55) 0%, rgb(7 22 38 / 0) 56%);
 }
 
 .hero__inner {
   position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
-  align-items: center;
-  gap: clamp(1.25rem, 2.5vw, 2.5rem);
+  display: flex;
+  align-items: flex-end;
   min-height: var(--hero-h);
+  padding-block: clamp(2.5rem, 7vw, 5rem) clamp(1.5rem, 3.4vh, 3rem);
 }
 
 .hero__copy {
-  max-width: 40rem;
-  /* Carried by the copy alone, so the photograph can run the full height. */
-  padding-block: clamp(2.5rem, 5vw, 4.5rem);
+  max-width: 44rem;
 }
 
 .hero__title {
-  font-size: clamp(2.25rem, 3.35vw, 3rem);
+  font-size: clamp(1.875rem, min(4.2vw, 5.4vh), 3.5rem);
   color: #fff;
+  text-shadow: 0 2px 24px rgb(4 12 22 / 0.5);
 }
 
 .hero__title em {
@@ -722,11 +731,11 @@ button {
 }
 
 .hero__lede {
-  margin: 1.5rem 0 2.25rem;
-  font-size: clamp(1.0625rem, 1.4vw, 1.1875rem);
-  line-height: 1.65;
-  color: var(--on-brand-2);
-  max-width: 34rem;
+  margin: clamp(0.75rem, 1.7vh, 1.25rem) 0 clamp(1rem, 2.6vh, 1.75rem);
+  font-size: clamp(1rem, min(1.35vw, 1.9vh), 1.125rem);
+  line-height: 1.6;
+  color: #cfdcea;
+  max-width: 38rem;
 }
 
 .hero__actions {
@@ -735,73 +744,35 @@ button {
   gap: 0.875rem;
 }
 
-.hero__media {
-  position: relative;
-  align-self: stretch;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  /* Runs past the container into the right gutter so the figures read at
-     full size instead of being pinched by the column. */
-  margin-right: calc(-1 * var(--pad));
-  margin-left: -2vw;
-}
-
-/* On wide screens the container stops at --max and leaves a large empty
-   gutter. Bleeding into it spends that space on the photograph instead.
-   The gutter is computed from the viewport rather than with a percentage:
-   percentage margins on a grid item resolve against the grid area, which
-   over-bleeds badly and crops the figures. The hero clips its overflow, so
-   the vw unit cannot cause page scroll. */
-@media (min-width: 1320px) {
-  .hero__media {
-    margin-right: calc(-1 * ((100vw - var(--max)) / 2 + var(--pad)));
+@media (max-width: 767px) {
+  .hero {
+    --hero-h: max(500px, min(780px, calc(100dvh - 120px)));
   }
 
-  /* Anchored to the outer edge so the space gained goes to the figures rather
-     than to a gap beside the copy. */
-  .hero__media img {
-    object-position: bottom right;
-    padding-right: clamp(1rem, 2.5vw, 3rem);
-  }
-}
-
-.hero__media img {
-  width: 100%;
-  height: 100%;
-  max-height: none;
-  max-height: var(--hero-h);
-  object-fit: contain;
-  object-position: bottom center;
-  will-change: transform;
-}
-
-@media (max-width: 899px) {
-  .hero__inner {
-    grid-template-columns: 1fr;
-    min-height: 0;
-    gap: 0;
+  .hero__title {
+    font-size: clamp(1.625rem, min(7.6vw, 4.3vh), 2.125rem);
   }
 
-  .hero__copy {
-    padding-block: 2.5rem 2rem;
+  .hero__lede {
+    font-size: 1rem;
+    margin: 0.6875rem 0 1.125rem;
   }
 
-  .hero__media {
-    align-self: auto;
-    margin-right: calc(-1 * var(--pad));
-    margin-left: calc(-1 * var(--pad));
-    min-height: 52vh;
+  .hero__scrim {
+    /* No side gradient on a narrow screen: the copy spans the full width. */
+    background: linear-gradient(
+      180deg,
+      rgb(7 22 38 / 0.62) 0%,
+      rgb(7 22 38 / 0.3) 20%,
+      rgb(7 22 38 / 0.62) 50%,
+      rgb(7 22 38 / 0.93) 76%,
+      rgb(7 22 38 / 0.98) 100%
+    );
   }
 
-  .hero__media img {
-    height: 52vh;
-  }
-
-  .hero::after {
-    bottom: -18%;
-    width: 118vw;
-    right: -20%;
+  .hero__actions .btn {
+    flex: 1 1 100%;
+    padding-block: 0.8125rem;
   }
 }
 
@@ -1547,7 +1518,7 @@ button {
 @keyframes heroMedia {
   from {
     opacity: 0;
-    transform: translateY(26px) scale(0.985);
+    transform: scale(1.06);
   }
   to {
     opacity: 1;
@@ -1557,36 +1528,23 @@ button {
 
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: scroll()) {
-    .hero__media img,
-    .hero::after {
+    .hero__media img {
+      animation-name: heroParallax;
       animation-duration: auto;
       animation-fill-mode: both;
       animation-timing-function: linear;
       animation-timeline: scroll(root block);
       animation-range: 0 100vh;
     }
-
-    .hero__media img {
-      animation-name: parallaxNear;
-    }
-
-    .hero::after {
-      animation-name: parallaxFar;
-    }
   }
 }
 
-@keyframes parallaxNear {
+@keyframes heroParallax {
   to {
-    transform: translate3d(0, 9%, 0);
+    transform: translate3d(0, calc(-1 * var(--hero-travel)), 0);
   }
 }
 
-@keyframes parallaxFar {
-  to {
-    transform: translate3d(0, 17%, 0);
-  }
-}
 
 /* Print: the address and phone are what anyone would ever print. */
 @media print {

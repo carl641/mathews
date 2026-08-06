@@ -26,6 +26,23 @@ strip, the why section, the footer) stay navy in both so the identity holds.
 The accent gold deepens to `#7d5f1a` on light surfaces, where the brand gold
 would fail WCAG AA as text.
 
+## Hero
+
+The photograph runs the full width of the section and is cropped to fill, so
+its top is flush with the header at every screen size and the copy sits in the
+bottom band, clear of the faces. A gradient scrim over it keeps the headline,
+paragraph and buttons above WCAG AA against any photograph, verified against a
+solid white frame as the worst case.
+
+Two knobs on `.hero` in `styles.css`:
+
+- `--hero-focus` is the `object-position` for the crop, `50% 0%` by default.
+  Lower the second value if the faces sit low in the file and the crop cuts
+  them.
+- `--hero-travel` is how far the photograph moves against the page on scroll,
+  `15%` by default. The image is 120% of the hero's height, so the travel can
+  never open a gap under the header. Set it to `0%` to switch the parallax off.
+
 ## Images to supply
 
 The hero points at the firm's own artwork on the Hibu CDN. Three further slots
@@ -48,9 +65,11 @@ three lines each, with a first name and the matter type.
 
 ## Notes
 
-- Motion is limited to a hero entrance, a scroll reveal, and hover feedback.
-  All of it collapses under `prefers-reduced-motion`. No scroll event
-  listeners: both scroll-driven behaviours use `IntersectionObserver`.
+- Motion is limited to a hero entrance, the hero parallax, a scroll reveal and
+  hover feedback. All of it collapses under `prefers-reduced-motion`. There are
+  no scroll event listeners anywhere: the parallax is a CSS scroll-driven
+  animation, and the reveal and sticky header use `IntersectionObserver`.
+  Browsers without scroll-driven animation support get a static hero.
 - Fonts are self hosted and preloaded. Nothing is fetched from a third party
   at runtime.
 - `LegalService` structured data in the head carries the address, hours and
