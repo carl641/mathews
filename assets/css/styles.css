@@ -649,6 +649,8 @@ button {
    -------------------------------------------------------------------------- */
 
 .hero {
+  /* The utility bar and the header take 108px above this. */
+  --hero-h: max(460px, min(860px, calc(100dvh - 108px)));
   position: relative;
   background: var(--brand-900);
   color: var(--on-brand);
@@ -692,20 +694,20 @@ button {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
   align-items: center;
-  gap: clamp(1.5rem, 4vw, 3.5rem);
-  min-height: min(720px, calc(100dvh - 108px));
-  padding-block: clamp(2.5rem, 5vw, 4.5rem) 0;
+  gap: clamp(1.25rem, 2.5vw, 2.5rem);
+  min-height: var(--hero-h);
 }
 
 .hero__copy {
   max-width: 40rem;
-  padding-bottom: clamp(2.5rem, 5vw, 4.5rem);
+  /* Carried by the copy alone, so the photograph can run the full height. */
+  padding-block: clamp(2.5rem, 5vw, 4.5rem);
 }
 
 .hero__title {
-  font-size: clamp(2.25rem, 3.55vw, 3.125rem);
+  font-size: clamp(2.25rem, 3.35vw, 3rem);
   color: #fff;
 }
 
@@ -735,17 +737,43 @@ button {
 
 .hero__media {
   position: relative;
-  align-self: end;
+  align-self: stretch;
   display: flex;
+  align-items: flex-end;
   justify-content: center;
+  /* Runs past the container into the right gutter so the figures read at
+     full size instead of being pinched by the column. */
+  margin-right: calc(-1 * var(--pad));
+  margin-left: -2vw;
+}
+
+/* On wide screens the container stops at --max and leaves a large empty
+   gutter. Bleeding into it spends that space on the photograph instead.
+   The gutter is computed from the viewport rather than with a percentage:
+   percentage margins on a grid item resolve against the grid area, which
+   over-bleeds badly and crops the figures. The hero clips its overflow, so
+   the vw unit cannot cause page scroll. */
+@media (min-width: 1320px) {
+  .hero__media {
+    margin-right: calc(-1 * ((100vw - var(--max)) / 2 + var(--pad)));
+  }
+
+  /* Anchored to the outer edge so the space gained goes to the figures rather
+     than to a gap beside the copy. */
+  .hero__media img {
+    object-position: bottom right;
+    padding-right: clamp(1rem, 2.5vw, 3rem);
+  }
 }
 
 .hero__media img {
   width: 100%;
-  height: auto;
-  max-height: min(640px, calc(100dvh - 190px));
+  height: 100%;
+  max-height: none;
+  max-height: var(--hero-h);
   object-fit: contain;
   object-position: bottom center;
+  will-change: transform;
 }
 
 @media (max-width: 899px) {
@@ -753,15 +781,21 @@ button {
     grid-template-columns: 1fr;
     min-height: 0;
     gap: 0;
-    padding-block: 2.5rem 0;
   }
 
   .hero__copy {
-    padding-bottom: 2rem;
+    padding-block: 2.5rem 2rem;
+  }
+
+  .hero__media {
+    align-self: auto;
+    margin-right: calc(-1 * var(--pad));
+    margin-left: calc(-1 * var(--pad));
+    min-height: 52vh;
   }
 
   .hero__media img {
-    max-height: 46vh;
+    height: 52vh;
   }
 
   .hero::after {
@@ -1518,6 +1552,39 @@ button {
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .hero__media img,
+    .hero::after {
+      animation-duration: auto;
+      animation-fill-mode: both;
+      animation-timing-function: linear;
+      animation-timeline: scroll(root block);
+      animation-range: 0 100vh;
+    }
+
+    .hero__media img {
+      animation-name: parallaxNear;
+    }
+
+    .hero::after {
+      animation-name: parallaxFar;
+    }
+  }
+}
+
+@keyframes parallaxNear {
+  to {
+    transform: translate3d(0, 9%, 0);
+  }
+}
+
+@keyframes parallaxFar {
+  to {
+    transform: translate3d(0, 17%, 0);
   }
 }
 
