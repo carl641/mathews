@@ -35,7 +35,7 @@ bottom band, clear of the faces. A gradient scrim over it keeps the headline,
 paragraph and buttons above WCAG AA against any photograph, verified against a
 solid white frame as the worst case.
 
-Two knobs on `.hero` in `styles.css`:
+Three knobs on `.hero` in `styles.css`:
 
 - `--hero-focus` is the `object-position` for the crop, `50% 0%` by default.
   Lower the second value if the faces sit low in the file and the crop cuts
@@ -43,6 +43,16 @@ Two knobs on `.hero` in `styles.css`:
 - `--hero-travel` is how far the photograph moves against the page on scroll,
   `15%` by default. The image is 120% of the hero's height, so the travel can
   never open a gap under the header. Set it to `0%` to switch the parallax off.
+- `--hero-drift` is how far the photograph leans against the pointer, `10px`
+  by default. The image is inset by a tenth more than this on all four sides,
+  so the drift cannot open a gap either. Set it to `0px` to switch the hover
+  parallax off, which also removes the inset.
+
+The two parallaxes stack rather than compete: the scroll travel animates
+`transform` and the pointer drift writes `translate`, which the browser
+applies as separate steps. The drift is pointer-driven only, so it is absent
+on touch screens and under `prefers-reduced-motion`, where the crop returns
+to exactly what it would have been without either effect.
 
 ## Images to supply
 
@@ -69,6 +79,9 @@ three lines each, with a first name and the matter type.
 - The hero headline surfaces word by word, rising out of a blur, under a gold
   rule that draws itself in. Without JavaScript the headline enters as one
   block instead.
+- The hero photograph leans a few pixels against the pointer as it crosses
+  the hero, on a long ease so it trails the cursor rather than tracking it.
+  See the Hero section above for how it composes with the scroll parallax.
 - A gold hairline along the bottom of the sticky header tracks reading
   progress. It is a CSS scroll-driven animation, stays available under
   `prefers-reduced-motion` (like a scrollbar, it only moves with the

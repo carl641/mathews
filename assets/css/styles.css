@@ -736,6 +736,10 @@ footer[id] {
   /* How far the photograph travels against the page. The image is taller than
      the hero by more than this, so the travel can never open a gap. */
   --hero-travel: 15%;
+  /* How far the photograph drifts against the pointer. The image is inset by
+     this much on every side, so the drift can never open a gap either. Set it
+     to 0px to switch the hover parallax off. */
+  --hero-drift: 10px;
   position: relative;
   isolation: isolate;
   background: var(--brand-900);
@@ -750,16 +754,24 @@ footer[id] {
   overflow: hidden;
 }
 
+/* Inset on every side so the photograph still covers the section at the far
+   end of its travel in any direction, with a tenth of slack past the drift so
+   subpixel rounding can never open a seam. Proportional rather than a flat
+   pixel, so that a drift of zero insets by nothing at all. */
 .hero__media img {
+  --hero-inset: calc(var(--hero-drift) * 1.1);
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
+  top: calc(-1 * var(--hero-inset));
+  left: calc(-1 * var(--hero-inset));
+  width: calc(100% + 2 * var(--hero-inset));
   /* Taller than the hero by 20%, which is the headroom the parallax spends. */
-  height: 120%;
+  height: calc(120% + 2 * var(--hero-inset));
+  /* The base img rule caps width at 100%, which would pull the right edge
+     inside the hero and show the section behind it. */
+  max-width: none;
   object-fit: cover;
   object-position: var(--hero-focus);
-  will-change: transform;
+  will-change: transform, translate;
 }
 
 /* Darkens the top just enough to seat the header, stays clear through the
@@ -1860,6 +1872,26 @@ footer[id] {
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* Pointer drift. main.js writes --px and --py, each within +/- --hero-drift,
+   as the pointer crosses the hero, and returns them to zero when it leaves.
+   `translate` is its own property, applied before `transform`, so this rides
+   on top of the scroll-driven parallax below instead of overwriting it. The
+   long ease means the photograph trails the pointer rather than tracking it. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero__media img {
+    translate: var(--px, 0px) var(--py, 0px);
+    transition: translate 0.55s var(--ease);
+  }
+}
+
+/* No drift, and no inset to carry it, when the visitor has asked for less
+   motion: the crop goes back to exactly what it was. */
+@media (prefers-reduced-motion: reduce) {
+  .hero {
+    --hero-drift: 0px;
   }
 }
 

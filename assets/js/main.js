@@ -1,13 +1,14 @@
 /* Mathews Law - home page behaviour.
  *
- * Six jobs:
+ * Seven jobs:
  *   1. Reveal sections as they enter the viewport (sequence, so the page
  *      reads top to bottom rather than arriving all at once).
  *   2. Condense the sticky header once the utility bar scrolls away (state).
  *   3. Open and close the practice areas menu and the mobile sheet.
  *   4. Split the hero headline into words so they can surface one by one.
- *   5. Drive the pointer-following light on the practice area cells.
- *   6. Write the live open / closed state into the utility bar from the
+ *   5. Drift the hero photograph against the pointer.
+ *   6. Drive the pointer-following light on the practice area cells.
+ *   7. Write the live open / closed state into the utility bar from the
  *      firm's Central-time hours.
  *
  * No scroll event listeners anywhere. Both scroll-driven behaviours use
@@ -23,6 +24,10 @@
   document.documentElement.classList.add("js");
 
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  /* A pointer that can hover and aim precisely: a mouse or a trackpad, not a
+     finger. Everything pointer-driven below is gated on this. */
+  var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
 
   /* ---------------------------------------------------------------- reveal */
 
@@ -108,15 +113,65 @@
     title.classList.add("is-split");
   }
 
+  /* -------------------------------------------------------- hero parallax */
+
+  /* Drifts the hero photograph a few pixels against the pointer, which reads
+     as the scene sitting behind the glass rather than on it. The distance
+     comes from --hero-drift on .hero, so CSS stays the single place it is
+     tuned, and the CSS inset that covers the drift is derived from the same
+     value. Composes with the scroll parallax: that animates `transform`, this
+     writes `translate`. */
+  function initHeroDrift() {
+    var hero = document.querySelector(".hero");
+    var image = document.querySelector(".hero__media img");
+    if (!hero || !image || reduceMotion.matches || !finePointer.matches) return;
+
+    var drift = parseFloat(
+      window.getComputedStyle(hero).getPropertyValue("--hero-drift")
+    );
+    if (!drift) return;
+
+    var frame = null;
+    var last = null;
+
+    function clamp(value) {
+      return Math.max(-1, Math.min(1, value));
+    }
+
+    hero.addEventListener("pointermove", function (event) {
+      last = event;
+      if (frame) return;
+      frame = window.requestAnimationFrame(function () {
+        frame = null;
+        var rect = hero.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        /* -1 at the left or top edge, 0 at the centre, 1 at the right or
+           bottom. Negated on the way out so the photograph leans away from
+           the pointer. */
+        var x = clamp(((last.clientX - rect.left) / rect.width) * 2 - 1);
+        var y = clamp(((last.clientY - rect.top) / rect.height) * 2 - 1);
+        image.style.setProperty("--px", (-x * drift).toFixed(2) + "px");
+        image.style.setProperty("--py", (-y * drift).toFixed(2) + "px");
+      });
+    });
+
+    hero.addEventListener("pointerleave", function () {
+      if (frame) {
+        window.cancelAnimationFrame(frame);
+        frame = null;
+      }
+      image.style.setProperty("--px", "0px");
+      image.style.setProperty("--py", "0px");
+    });
+  }
+
   /* -------------------------------------------------------- pointer light */
 
   /* Feeds the cursor position to the .area__glow radial as --mx / --my.
      Pointer-driven only, so it needs a real hovering pointer; one frame of
      work at most per animation frame. */
   function initGlow() {
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-      return;
-    }
+    if (!finePointer.matches) return;
 
     var cards = document.querySelectorAll(".area");
     cards.forEach(function (card) {
@@ -315,6 +370,7 @@
     initHeroTitle();
     initReveal();
     initHeader();
+    initHeroDrift();
     initGlow();
     initOpenNow();
     initMenu();
