@@ -6,7 +6,8 @@ no build step: open `index.html`, or drop the folder on any host.
 ```
 index.html              the page, with the icon sprite inlined
 assets/css/styles.css   tokens, layout, motion
-assets/js/main.js       scroll reveal, sticky header, menus
+assets/js/main.js       scroll reveal, sticky header, menus, headline split,
+                        pointer light, live open/closed state
 assets/fonts/           Playfair Display and Geist, latin subsets, self hosted
 assets/img/icons.svg    icon sprite source (Phosphor Icons, MIT)
 ```
@@ -63,13 +64,39 @@ The reviews section leads with the real aggregate. A commented card template
 sits below it in `index.html`. Paste approved quotes into copies of that block,
 three lines each, with a first name and the matter type.
 
+## Motion and interaction
+
+- The hero headline surfaces word by word, rising out of a blur, under a gold
+  rule that draws itself in. Without JavaScript the headline enters as one
+  block instead.
+- A gold hairline along the bottom of the sticky header tracks reading
+  progress. It is a CSS scroll-driven animation, stays available under
+  `prefers-reduced-motion` (like a scrollbar, it only moves with the
+  visitor's own scrolling), and simply never appears in browsers without
+  `animation-timeline` support.
+- The practice area cells carry a patch of gold light that follows the
+  pointer, plus a drawn underline on the title. Keyboard focus gets the same
+  lift, light, and underline as hover. The light needs a real hovering
+  pointer, so touch screens never see it.
+- Drawn-in details ride the scroll reveal: the rules above each reason in the
+  why section sweep across, the review stars land one at a time, the 4.5
+  sharpens into focus, and the underline beneath the urgent phone number
+  draws itself.
+- The play control on the video panel breathes a slow gold halo so the one
+  pressable thing on the panel reads as pressable.
+- The utility bar shows a live open/closed chip ("Open now, until 5:00 pm")
+  computed from the firm's Central-time hours. It only exists when scripting
+  runs, so the static page never shows a stale answer.
+
 ## Notes
 
-- Motion is limited to a hero entrance, the hero parallax, a scroll reveal and
-  hover feedback. All of it collapses under `prefers-reduced-motion`. There are
-  no scroll event listeners anywhere: the parallax is a CSS scroll-driven
-  animation, and the reveal and sticky header use `IntersectionObserver`.
-  Browsers without scroll-driven animation support get a static hero.
+- Everything decorative collapses under `prefers-reduced-motion`, and every
+  reveal style is scoped to `html.js` (set by an inline script), so a visitor
+  without JavaScript gets the complete, static page. There are no scroll
+  event listeners anywhere: the parallax and the progress hairline are CSS
+  scroll-driven animations, and the reveal and sticky header use
+  `IntersectionObserver`. Browsers without scroll-driven animation support
+  get a static hero and no progress line.
 - Fonts are self hosted and preloaded. Nothing is fetched from a third party
   at runtime.
 - `LegalService` structured data in the head carries the address, hours and

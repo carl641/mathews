@@ -1,17 +1,26 @@
 /* Mathews Law - home page behaviour.
  *
- * Three jobs only:
+ * Six jobs:
  *   1. Reveal sections as they enter the viewport (sequence, so the page
  *      reads top to bottom rather than arriving all at once).
  *   2. Condense the sticky header once the utility bar scrolls away (state).
  *   3. Open and close the practice areas menu and the mobile sheet.
+ *   4. Split the hero headline into words so they can surface one by one.
+ *   5. Drive the pointer-following light on the practice area cells.
+ *   6. Write the live open / closed state into the utility bar from the
+ *      firm's Central-time hours.
  *
  * No scroll event listeners anywhere. Both scroll-driven behaviours use
  * IntersectionObserver. Everything decorative is skipped when the visitor has
- * asked for reduced motion.
+ * asked for reduced motion, and every reveal style is scoped to html.js so a
+ * visitor without scripting gets the complete page.
  */
 (function () {
   "use strict";
+
+  /* Belt and braces: the inline script in the head normally sets this before
+     first paint. */
+  document.documentElement.classList.add("js");
 
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -56,6 +65,136 @@
       { threshold: 0 }
     );
     observer.observe(sentinel);
+  }
+
+  /* ----------------------------------------------------------- hero title */
+
+  /* Wraps each word of the headline in a span so the words can rise one after
+     another. The heading keeps its full text as an accessible name, and
+     without this running the block-level CSS entrance stands in. */
+  function initHeroTitle() {
+    var title = document.querySelector(".hero__title");
+    if (!title || reduceMotion.matches) return;
+
+    title.setAttribute("aria-label", title.textContent.replace(/\s+/g, " ").trim());
+
+    var index = 0;
+    var nodes = Array.prototype.slice.call(title.childNodes);
+
+    nodes.forEach(function (node) {
+      if (node.nodeType === Node.ELEMENT_NODE) {
+        node.classList.add("w");
+        node.style.setProperty("--wi", index++);
+        return;
+      }
+      if (node.nodeType !== Node.TEXT_NODE) return;
+
+      var fragment = document.createDocumentFragment();
+      node.textContent.split(/(\s+)/).forEach(function (piece) {
+        if (!piece) return;
+        if (/^\s+$/.test(piece)) {
+          fragment.appendChild(document.createTextNode(piece));
+          return;
+        }
+        var word = document.createElement("span");
+        word.className = "w";
+        word.style.setProperty("--wi", index++);
+        word.textContent = piece;
+        fragment.appendChild(word);
+      });
+      title.replaceChild(fragment, node);
+    });
+
+    title.classList.add("is-split");
+  }
+
+  /* -------------------------------------------------------- pointer light */
+
+  /* Feeds the cursor position to the .area__glow radial as --mx / --my.
+     Pointer-driven only, so it needs a real hovering pointer; one frame of
+     work at most per animation frame. */
+  function initGlow() {
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      return;
+    }
+
+    var cards = document.querySelectorAll(".area");
+    cards.forEach(function (card) {
+      var frame = null;
+      var last = null;
+
+      card.addEventListener("pointermove", function (event) {
+        last = event;
+        if (frame) return;
+        frame = window.requestAnimationFrame(function () {
+          frame = null;
+          var rect = card.getBoundingClientRect();
+          card.style.setProperty("--mx", last.clientX - rect.left + "px");
+          card.style.setProperty("--my", last.clientY - rect.top + "px");
+        });
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------- open now */
+
+  /* The firm is open Monday to Friday, 8:00 am to 5:00 pm Central. The chip
+     only exists when scripting runs, so the static page never shows a stale
+     answer. */
+  function initOpenNow() {
+    var right = document.querySelector(".utility__right");
+    if (!right || !window.Intl || !Intl.DateTimeFormat) return;
+
+    var formatter;
+    try {
+      formatter = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Chicago",
+        weekday: "short",
+        hour: "numeric",
+        minute: "numeric",
+        hour12: false,
+      });
+    } catch (error) {
+      return;
+    }
+
+    var chip = document.createElement("span");
+    chip.className = "open-chip utility__hide-sm";
+    right.insertBefore(chip, right.firstChild);
+
+    var OPEN_FROM = 8 * 60;
+    var OPEN_TO = 17 * 60;
+
+    function update() {
+      var values = {};
+      formatter.formatToParts(new Date()).forEach(function (part) {
+        values[part.type] = part.value;
+      });
+
+      var day = values.weekday;
+      var minutes = (Number(values.hour) % 24) * 60 + Number(values.minute);
+      var isWeekday = ["Mon", "Tue", "Wed", "Thu", "Fri"].indexOf(day) !== -1;
+      var open = isWeekday && minutes >= OPEN_FROM && minutes < OPEN_TO;
+
+      var detail;
+      if (open) {
+        detail = "until 5:00 pm";
+      } else if (isWeekday && minutes < OPEN_FROM) {
+        detail = "opens 8:00 am today";
+      } else if (["Mon", "Tue", "Wed", "Thu"].indexOf(day) !== -1) {
+        detail = "opens 8:00 am tomorrow";
+      } else {
+        detail = "opens Monday 8:00 am";
+      }
+
+      chip.dataset.state = open ? "open" : "closed";
+      chip.innerHTML =
+        "<strong>" + (open ? "Open now" : "Closed") + "</strong>" +
+        "<span> &middot; " + detail + "</span>";
+    }
+
+    update();
+    window.setInterval(update, 60000);
   }
 
   /* ------------------------------------------------------- practice areas */
@@ -173,8 +312,11 @@
   }
 
   function init() {
+    initHeroTitle();
     initReveal();
     initHeader();
+    initGlow();
+    initOpenNow();
     initMenu();
     initSheet();
   }
