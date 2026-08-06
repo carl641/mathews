@@ -1108,18 +1108,14 @@ footer[id] {
   background: linear-gradient(150deg, var(--brand-700), var(--brand-900));
 }
 
+/* A photographed cell keeps its image in reserve: nothing shows at rest, and
+   on hover or keyboard focus it fades up through a gradient that dissolves
+   before it reaches the copy, so the image reads as light behind the navy
+   rather than a picture card. */
 .area__photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.55;
-}
-
-/* The personal injury cell keeps its photograph in reserve: nothing shows at
-   rest, and on hover or keyboard focus it fades up through a gradient that
-   dissolves before it reaches the copy, so the image reads as light behind the
-   navy rather than a picture card. */
-.area--feature .area__photo img {
   opacity: 0;
   transform: scale(1.06);
   -webkit-mask-image: linear-gradient(
@@ -1137,8 +1133,8 @@ footer[id] {
   transition: opacity 0.55s var(--ease), transform 0.8s var(--ease);
 }
 
-.area--feature:hover .area__photo img,
-.area--feature:focus-visible .area__photo img {
+.area:hover .area__photo img,
+.area:focus-visible .area__photo img {
   opacity: 0.62;
   transform: scale(1);
 }
@@ -1146,20 +1142,20 @@ footer[id] {
 /* No pointer to hover with, so the photograph sits at a low, permanent level
    instead of being unreachable. */
 @media (hover: none) {
-  .area--feature .area__photo img {
+  .area__photo img {
     opacity: 0.4;
     transform: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .area--feature .area__photo img {
+  .area__photo img {
     transform: none;
     transition: opacity 0.55s var(--ease);
   }
 
-  .area--feature:hover .area__photo img,
-  .area--feature:focus-visible .area__photo img {
+  .area:hover .area__photo img,
+  .area:focus-visible .area__photo img {
     transform: none;
   }
 }
@@ -1349,8 +1345,23 @@ footer[id] {
 
 .why:hover .why__photo img,
 .why:focus-within .why__photo img {
-  opacity: 0.34;
+  opacity: 0.52;
   transform: scale(1);
+}
+
+/* At that strength the photograph would start to compete with the list, so a
+   scrim rides above it, clear at the top right corner and building to solid
+   navy across the copy. */
+.why__photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    215deg,
+    transparent 0%,
+    rgb(11 32 57 / 0.45) 34%,
+    rgb(11 32 57 / 0.8) 62%
+  );
 }
 
 /* No pointer to hover with, so the photograph sits at a low, permanent level
