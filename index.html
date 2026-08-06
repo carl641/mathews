@@ -42,6 +42,10 @@
     />
     <link rel="stylesheet" href="assets/css/styles.css" />
 
+    <!-- Scroll-reveal styles are scoped to html.js so that content is never
+         hidden when scripting is unavailable. -->
+    <script>document.documentElement.classList.add("js");</script>
+
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -306,28 +310,28 @@
       <section class="creds" aria-label="Firm credentials">
         <div class="wrap">
           <div class="creds__grid">
-            <div class="creds__item">
+            <div class="creds__item rise" style="--d: 0ms">
               <svg class="ico" aria-hidden="true"><use href="#i-star-fill" /></svg>
               <span>
                 <strong class="creds__value">4.5 out of 5</strong>
                 <span class="creds__label">180 ratings and reviews</span>
               </span>
             </div>
-            <div class="creds__item">
+            <div class="creds__item rise" style="--d: 70ms">
               <svg class="ico" aria-hidden="true"><use href="#i-clock-countdown" /></svg>
               <span>
                 <strong class="creds__value">Same-day consultations</strong>
                 <span class="creds__label">Emergency visits available</span>
               </span>
             </div>
-            <div class="creds__item">
+            <div class="creds__item rise" style="--d: 140ms">
               <svg class="ico" aria-hidden="true"><use href="#i-certificate" /></svg>
               <span>
                 <strong class="creds__value">Practising since 1997</strong>
                 <span class="creds__label">Over thirty years of experience</span>
               </span>
             </div>
-            <div class="creds__item">
+            <div class="creds__item rise" style="--d: 210ms">
               <svg class="ico" aria-hidden="true"><use href="#i-map-pin" /></svg>
               <span>
                 <strong class="creds__value">Locally owned</strong>
@@ -363,6 +367,7 @@
               href="/personal-injury"
               style="--d: 0ms"
             >
+              <span class="area__glow" aria-hidden="true"></span>
               <span class="area__photo">
                 <!-- Optional photograph for this cell. Add a src to use it.
                      Recommended: 900 x 1200, the firm's own imagery.
@@ -392,6 +397,7 @@
               href="/real-estate"
               style="--d: 80ms"
             >
+              <span class="area__glow" aria-hidden="true"></span>
               <span class="area__photo">
                 <!-- Optional photograph for this cell. Add a src to use it.
                      Recommended: 1200 x 700, the firm's own imagery.
@@ -419,6 +425,7 @@
               href="/estate-planning"
               style="--d: 160ms"
             >
+              <span class="area__glow" aria-hidden="true"></span>
               <svg class="ico area__icon" aria-hidden="true">
                 <use href="#i-scroll" />
               </svg>
@@ -436,6 +443,7 @@
             </a>
 
             <a class="area rise" href="/adoption" style="--d: 240ms">
+              <span class="area__glow" aria-hidden="true"></span>
               <svg class="ico area__icon" aria-hidden="true">
                 <use href="#i-hand-heart" />
               </svg>
@@ -453,6 +461,7 @@
             </a>
 
             <a class="area rise" href="/divorce" style="--d: 320ms">
+              <span class="area__glow" aria-hidden="true"></span>
               <svg class="ico area__icon" aria-hidden="true">
                 <use href="#i-users-three" />
               </svg>

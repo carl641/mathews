@@ -202,6 +202,17 @@ button {
   border-radius: var(--r);
 }
 
+::selection {
+  background: var(--gold);
+  color: #08172a;
+}
+
+/* Anchored sections land clear of the sticky header. */
+section[id],
+footer[id] {
+  scroll-margin-top: 86px;
+}
+
 /* Display type. Balanced wrapping keeps headlines to two lines without
    hard-coding <br> breaks. */
 .display {
@@ -227,6 +238,16 @@ button {
   line-height: 1.65;
   color: var(--text-2);
   max-width: 60ch;
+}
+
+/* Fewer orphans in running copy where the browser supports it. */
+.lede,
+.hero__lede,
+.why__lede,
+.area__body,
+.reviews__body,
+.about__body {
+  text-wrap: pretty;
 }
 
 /* --------------------------------------------------------------------------
@@ -348,6 +369,32 @@ button {
   gap: 1.25rem;
 }
 
+/* Live open / closed state, written into the utility bar by main.js from the
+   firm's Central-time hours. The word carries the meaning; the dot is only
+   reinforcement. */
+.open-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+}
+
+.open-chip::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #6fd695;
+}
+
+.open-chip[data-state="closed"]::before {
+  background: var(--on-brand-2);
+}
+
+.open-chip strong {
+  font-weight: 600;
+  color: var(--on-brand);
+}
+
 @media (max-width: 767px) {
   .utility__hide-sm {
     display: none;
@@ -386,17 +433,49 @@ button {
   box-shadow: var(--shadow-sm);
 }
 
+/* Reading progress. A gold hairline along the bottom edge of the header that
+   tracks how far down the page the visitor is. Scroll-driven CSS only: where
+   animation-timeline is unsupported the line simply never appears. It stays
+   active under reduced motion because, like a scrollbar, it only ever moves
+   in lockstep with the visitor's own scrolling. */
+@supports (animation-timeline: scroll()) {
+  .header::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: var(--gold);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    animation-name: readProgress;
+    animation-duration: auto;
+    animation-fill-mode: both;
+    animation-timing-function: linear;
+    animation-timeline: scroll(root block);
+  }
+}
+
+@keyframes readProgress {
+  to {
+    transform: scaleX(1);
+  }
+}
+
 .header__inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1.5rem;
   height: 70px;
+  /* On .header__inner rather than the stuck state, so the bar eases back to
+     its full height when the page returns to the top. */
+  transition: height 0.3s var(--ease);
 }
 
 .header.is-stuck .header__inner {
   height: 62px;
-  transition: height 0.3s var(--ease);
 }
 
 .logo {
@@ -714,6 +793,24 @@ button {
   max-width: 44rem;
 }
 
+/* A short gold rule that draws itself in above the headline and anchors the
+   copy block against the photograph. */
+.hero__copy::before {
+  content: "";
+  display: block;
+  width: 76px;
+  height: 2px;
+  background: var(--gold);
+  margin-bottom: clamp(1rem, 2.4vh, 1.5rem);
+  transform-origin: 0 50%;
+}
+
+/* main.js wraps each headline word in a .w span so the words can surface one
+   after another. Without JS the block-level heroIn entrance still runs. */
+.hero__title .w {
+  display: inline-block;
+}
+
 .hero__title {
   font-size: clamp(1.875rem, min(4.2vw, 5.4vh), 3.5rem);
   color: #fff;
@@ -908,10 +1005,34 @@ button {
     box-shadow 0.35s var(--ease);
 }
 
-.area:hover {
+/* Keyboard focus earns the same lift and light as the pointer. */
+.area:hover,
+.area:focus-visible {
   transform: translateY(-4px);
   border-color: rgb(200 162 78 / 0.55);
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-sm);
+}
+
+/* A patch of gold light that follows the pointer across the cell, set through
+   --mx / --my by main.js. Hidden until hover, absent on touch screens, and a
+   plain centred glow for keyboard focus. */
+.area__glow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    300px circle at var(--mx, 50%) var(--my, 40%),
+    rgb(200 162 78 / 0.2),
+    transparent 70%
+  );
+  transition: opacity 0.45s var(--ease);
+}
+
+.area:hover .area__glow,
+.area:focus-visible .area__glow {
+  opacity: 1;
 }
 
 /* Cell 1 is the tall anchor: personal injury, the free-consultation offer. */
@@ -927,9 +1048,10 @@ button {
   border-color: rgb(200 162 78 / 0.32);
 }
 
-/* Cell 3 carries an engraved line pattern so the grid is not five flat
+/* Cells 1 and 3 carry an engraved line pattern so the grid is not five flat
    panels of text. */
-.area--engraved::before {
+.area--engraved::before,
+.area--feature::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -942,6 +1064,17 @@ button {
   opacity: 0.55;
   -webkit-mask-image: linear-gradient(200deg, #000, transparent 72%);
   mask-image: linear-gradient(200deg, #000, transparent 72%);
+}
+
+.area--feature::before {
+  background: repeating-linear-gradient(
+    -45deg,
+    rgb(224 192 124 / 0.14) 0 1px,
+    transparent 1px 14px
+  );
+  opacity: 0.5;
+  -webkit-mask-image: linear-gradient(200deg, #000, transparent 62%);
+  mask-image: linear-gradient(200deg, #000, transparent 62%);
 }
 
 /* Photograph layer. Empty by default; drop a src on the img to fill it. */
@@ -968,7 +1101,10 @@ button {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: -1;
+  /* Same negative layer as the photograph: tree order keeps the scrim above
+     the image while the engraving and the pointer glow (both -1) stay above
+     the scrim. */
+  z-index: -2;
   background: linear-gradient(
     0deg,
     rgb(7 22 38 / 0.94) 0%,
@@ -996,6 +1132,18 @@ button {
   font-size: clamp(1.375rem, 2vw, 1.75rem);
   line-height: 1.15;
   margin: 0;
+  /* Fit-content keeps the hover underline the width of the words, not the
+     cell. */
+  width: fit-content;
+  padding-bottom: 0.1875rem;
+  background: linear-gradient(var(--gold-text), var(--gold-text)) no-repeat 0
+    100% / 0% 2px;
+  transition: background-size 0.45s var(--ease);
+}
+
+.area:hover .area__title,
+.area:focus-visible .area__title {
+  background-size: 100% 2px;
 }
 
 .area--feature .area__title {
@@ -1079,6 +1227,23 @@ button {
   pointer-events: none;
 }
 
+/* The founding year, set like an engraving into the corner of the panel.
+   The empty alt string keeps it out of the accessibility tree. */
+.why::after {
+  content: "1997" / "";
+  position: absolute;
+  right: -0.04em;
+  bottom: -0.16em;
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(9rem, 22vw, 19rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: rgb(190 214 245 / 0.05);
+  pointer-events: none;
+  user-select: none;
+}
+
 .why__inner {
   position: relative;
   z-index: 1;
@@ -1105,6 +1270,7 @@ button {
 }
 
 .why__item {
+  position: relative;
   display: flex;
   gap: 1.125rem;
   padding: 1.5rem 0;
@@ -1154,6 +1320,7 @@ button {
 }
 
 .urgent__phone {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.75rem;
@@ -1333,6 +1500,39 @@ button {
   transition: transform 0.3s var(--ease), color 0.3s var(--ease);
 }
 
+.video__play .ico {
+  grid-area: 1 / 1;
+}
+
+/* A slow ring that breathes out of the play control, marking the one thing on
+   the panel that can be pressed. Removed under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .video__play::before {
+    content: "";
+    grid-area: 1 / 1;
+    place-self: center;
+    width: 1.6em;
+    height: 1.6em;
+    border-radius: 50%;
+    border: 1px solid rgb(224 192 124 / 0.9);
+    animation: halo 3.2s var(--ease) infinite;
+  }
+}
+
+@keyframes halo {
+  0% {
+    transform: scale(0.62);
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.28);
+    opacity: 0;
+  }
+}
+
 .video:hover .video__play {
   transform: scale(1.06);
   color: var(--gold);
@@ -1463,20 +1663,23 @@ button {
 
 /* --------------------------------------------------------------------------
    15. Motion
-   Entrance for the hero (hierarchy: headline, then supporting copy, then the
-   call to action) and a scroll reveal for each section below the fold
-   (sequence). Everything collapses under prefers-reduced-motion.
+   Entrance for the hero (hierarchy: headline word by word, then supporting
+   copy, then the call to action) and a scroll reveal for each section below
+   the fold (sequence), with a handful of drawn-in details: rules that sweep
+   into place, stars that land one at a time, a score that comes into focus.
+   Reveal states only apply under html.js, so a visitor without scripting gets
+   a complete, static page. Everything collapses under prefers-reduced-motion.
    -------------------------------------------------------------------------- */
 
 @media (prefers-reduced-motion: no-preference) {
-  .rise {
+  html.js .rise {
     opacity: 0;
     transform: translateY(22px);
     transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
     transition-delay: var(--d, 0ms);
   }
 
-  .rise.is-in {
+  html.js .rise.is-in {
     opacity: 1;
     transform: none;
   }
@@ -1491,16 +1694,150 @@ button {
   }
 
   .hero__lede {
-    animation-delay: 0.16s;
+    animation-delay: 0.2s;
   }
 
   .hero__actions {
-    animation-delay: 0.26s;
+    animation-delay: 0.32s;
   }
 
   .hero__media {
     animation-delay: 0.12s;
     animation-name: heroMedia;
+  }
+
+  /* The gold rule above the hero copy draws in while the headline lands. */
+  .hero__copy::before {
+    animation: ruleIn 0.9s var(--ease) 0.15s both;
+  }
+
+  /* Word-by-word headline. main.js marks the title .is-split and indexes each
+     word with --wi; the block-level entrance above then stands down. */
+  html.js .hero__title.is-split {
+    animation: none;
+  }
+
+  html.js .hero__title.is-split .w {
+    opacity: 0;
+    transform: translateY(0.45em);
+    filter: blur(8px);
+    animation: wordIn 0.7s var(--ease) both;
+    animation-delay: calc(0.1s + var(--wi, 0) * 55ms);
+  }
+
+  /* Credentials: each icon settles into place just after its cell arrives. */
+  html.js .creds__item.rise .ico {
+    opacity: 0;
+    transform: scale(0.5);
+    transition: opacity 0.45s var(--ease), transform 0.6s var(--ease);
+    transition-delay: calc(var(--d, 0ms) + 140ms);
+  }
+
+  html.js .creds__item.rise.is-in .ico {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Why the firm: the rule above each reason draws across as it arrives. */
+  html.js .why__item.rise {
+    border-top-color: transparent;
+  }
+
+  html.js .why__item.rise::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: rgb(190 214 245 / 0.16);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 0.9s var(--ease);
+    transition-delay: calc(var(--d, 0ms) + 100ms);
+  }
+
+  html.js .why__item.rise.is-in::before {
+    transform: scaleX(1);
+  }
+
+  /* Reviews: the score sharpens into focus and the stars land one by one. */
+  html.js .score.rise .score__value {
+    opacity: 0;
+    transform: translateY(12px);
+    filter: blur(10px);
+    transition: opacity 0.7s var(--ease) 0.12s, transform 0.7s var(--ease) 0.12s,
+      filter 0.7s var(--ease) 0.12s;
+  }
+
+  html.js .score.rise.is-in .score__value {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+
+  html.js .score.rise .score__stars .ico {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+
+  html.js .score.rise.is-in .score__stars .ico {
+    animation: starIn 0.5s var(--ease) both;
+    animation-delay: calc(0.25s + var(--si, 0) * 90ms);
+  }
+
+  .score__stars .ico:nth-child(1) { --si: 0; }
+  .score__stars .ico:nth-child(2) { --si: 1; }
+  .score__stars .ico:nth-child(3) { --si: 2; }
+  .score__stars .ico:nth-child(4) { --si: 3; }
+  .score__stars .ico:nth-child(5) { --si: 4; }
+
+  /* Urgent band: the underline beneath the phone number draws itself. */
+  html.js .urgent__phone.rise {
+    border-bottom-color: transparent;
+  }
+
+  html.js .urgent__phone.rise::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 2px;
+    background: rgb(8 23 42 / 0.28);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 0.9s var(--ease) 0.35s,
+      background-color 0.25s var(--ease);
+  }
+
+  html.js .urgent__phone.rise.is-in::after {
+    transform: scaleX(1);
+  }
+
+  html.js .urgent__phone.rise:hover::after {
+    background: #08172a;
+  }
+}
+
+@keyframes ruleIn {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes wordIn {
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes starIn {
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
@@ -1554,6 +1891,10 @@ button {
   .hero__media,
   .video {
     display: none;
+  }
+
+  .why::after {
+    content: none;
   }
 
   body {
