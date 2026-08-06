@@ -1,13 +1,14 @@
 /* Mathews Law - home page behaviour.
  *
- * Six jobs:
+ * Seven jobs:
  *   1. Reveal sections as they enter the viewport (sequence, so the page
  *      reads top to bottom rather than arriving all at once).
  *   2. Condense the sticky header once the utility bar scrolls away (state).
  *   3. Open and close the practice areas menu and the mobile sheet.
  *   4. Split the hero headline into words so they can surface one by one.
- *   5. Drive the pointer-following light on the practice area cells.
- *   6. Write the live open / closed state into the utility bar from the
+ *   5. Drift the hero photograph against the pointer.
+ *   6. Drive the pointer-following light on the practice area cells.
+ *   7. Write the live open / closed state into the utility bar from the
  *      firm's Central-time hours.
  *
  * No scroll event listeners anywhere. Both scroll-driven behaviours use
@@ -106,6 +107,52 @@
     });
 
     title.classList.add("is-split");
+  }
+
+  /* ----------------------------------------------------- hero parallax */
+
+  /* Drifts the hero photograph a few pixels against the pointer, so the image
+     reads as sitting behind the copy rather than flat against it. The offset
+     is written as a -1..1 ratio per axis; the CSS turns that into pixels and
+     eases the travel. Hovering pointers only, and never under reduced motion.
+     One frame of work at most per animation frame, as with the area glow. */
+  function initHeroParallax() {
+    if (reduceMotion.matches) return;
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      return;
+    }
+
+    var hero = document.querySelector(".hero");
+    var media = document.querySelector(".hero__media");
+    if (!hero || !media) return;
+
+    var frame = null;
+    var last = null;
+
+    hero.addEventListener("pointermove", function (event) {
+      last = event;
+      if (frame) return;
+      frame = window.requestAnimationFrame(function () {
+        frame = null;
+        var rect = hero.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        /* -1 at one edge, 1 at the other, negated so the photograph leans
+           away from the cursor. */
+        var x = (last.clientX - rect.left) / rect.width - 0.5;
+        var y = (last.clientY - rect.top) / rect.height - 0.5;
+        media.style.setProperty("--hero-mx", (-2 * x).toFixed(3));
+        media.style.setProperty("--hero-my", (-2 * y).toFixed(3));
+      });
+    });
+
+    hero.addEventListener("pointerleave", function () {
+      if (frame) {
+        window.cancelAnimationFrame(frame);
+        frame = null;
+      }
+      media.style.setProperty("--hero-mx", "0");
+      media.style.setProperty("--hero-my", "0");
+    });
   }
 
   /* -------------------------------------------------------- pointer light */
@@ -313,6 +360,7 @@
 
   function init() {
     initHeroTitle();
+    initHeroParallax();
     initReveal();
     initHeader();
     initGlow();
